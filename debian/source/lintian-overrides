@@ -1,0 +1,1 @@
+source-ships-excluded-file linux/* [debian/copyright:*]

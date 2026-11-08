@@ -1,0 +1,53 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 The Blueberry Pie OS Authors
+set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+SRC=/usr/lib/blueberry-pie-os/boot
+me=blueberry-pie-os-update-boot
+
+root=$(df / | awk 'NR == 2 { print $1 }')
+case "$root" in
+/dev/disk*s[0-9]*) boot="${root%s*}s1" ;;
+*)
+	echo "$me: the root ($root) is not on a disk slice; boot files not updated" >&2
+	exit 0
+	;;
+esac
+if [ ! -b "$boot" ] && [ ! -c "$boot" ]; then
+	echo "$me: no boot partition $boot; boot files not updated" >&2
+	exit 0
+fi
+case "$(fstyp "$boot" 2>/dev/null)" in
+msdos) ;;
+*)
+	echo "$me: $boot is not a FAT volume; boot files not updated" >&2
+	exit 0
+	;;
+esac
+
+mnt=$(mount | awk -v dev="$boot" '$1 == dev { print $3; exit }')
+if [ -z "$mnt" ]; then
+	mnt=$(mktemp -d /tmp/pie-boot.XXXXXX)
+	trap 'umount "$mnt" && rmdir "$mnt"' EXIT
+	fsck_msdos -p "$boot" || fsck_msdos -y "$boot"
+	mount_msdos "$boot" "$mnt"
+fi
+
+cd "$SRC"
+{ find . -type f ! -name config.txt | sed 's|^\./||'; [ -f config.txt ] && echo config.txt; } |
+while read -r f; do
+	[ "$f" = cmdline.txt ] && continue
+	[ "$f" = usercfg.txt ] && [ -f "$mnt/$f" ] && continue
+	if [ -f "$mnt/$f" ] && cmp -s "$f" "$mnt/$f"; then
+		continue
+	fi
+	mkdir -p "$mnt/$(dirname "$f")"
+	cp "$f" "$mnt/$f.new"
+	if [ "$f" = xnu.bundle ] && [ -f "$mnt/$f" ]; then
+		mv -f "$mnt/$f" "$mnt/$f.old"
+	fi
+	mv -f "$mnt/$f.new" "$mnt/$f"
+	echo "$me: $f"
+done
+sync

@@ -1,0 +1,12 @@
+# usercfg.txt: this system's own config.txt settings, which config.txt
+# includes last. Upgrades of the rpi-firmware package replace
+# config.txt, never this file. For example:
+#   dtparam=i2c_arm=on          the header's I2C (GPIO 2 and 3), i2c-1
+#   dtparam=spi=on              the header's SPI (GPIO 7-11), spidev0.0 and spidev0.1
+#   dtoverlay=gpio-fan,gpiopin=14,temp=60000   a Pi 4's fan on a GPIO
+#   dtoverlay=pwm-2chan         PWM on GPIO 18 and 19, pwmchip0 (the pwm tool;
+#                               channels 0 and 1 on a Pi 4, 2 and 3 on a Pi 5)
+#   dtoverlay=pwm,pin=12,func=4 PWM on GPIO 12 alone (channel 0)
+#   dtparam=uart0=on            a Pi 5's UART on GPIO 14 and 15, /dev/cu.serial0
+#   dtoverlay=uart3             a Pi 4's uart3 on GPIO 4 and 5, /dev/cu.serial3
+#                               (its GPIO 14 and 15 are the console's)

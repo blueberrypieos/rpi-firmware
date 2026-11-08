@@ -1,0 +1,8 @@
+rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-1) blueberry-pie-os; urgency=medium
+
+  * Raspberry Pi firmware at 12eeaa1, with the device tree sources of the
+    DTBs and overlays it installs.
+  * The source package keeps only the files the build reads, the device
+    tree sources with their Makefiles, and the licence texts.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Sun, 08 Nov 2026 01:00:00 +0000

@@ -1,0 +1,20 @@
+[all]
+arm_64bit=1
+kernel=pieboot.bin
+initramfs xnu.bundle followkernel
+enable_uart=1
+disable_overscan=1
+
+[pi4]
+dtoverlay=disable-bt
+dtoverlay=vc4-kms-v3d
+
+[pi5]
+pciex4_reset=0
+dtoverlay=vc4-kms-v3d
+
+[board-type=0x17]
+dtparam=cooling_fan=on
+
+[all]
+include usercfg.txt
