@@ -1,3 +1,16 @@
+rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-2) blueberry-pie-os; urgency=medium
+
+  * Build-Depend on pietoolchain-host and pietoolchain-sdk.
+  * blueberry-pie-os-update-boot finds the boot partition with
+    pie-boot-partition, so it also updates it on a ZFS root.
+  * blueberry-pie-os-update-boot --from DIR copies the boot files from
+    DIR, such as a staged root's.
+  * blueberry-pie-os-update-boot removes the older kernel bundle before it
+    copies a new one. It copies every changed file before it replaces any,
+    so a copy that fails leaves the boot files as they were.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Mon, 16 Nov 2026 20:25:22 +0000
+
 rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-1) blueberry-pie-os; urgency=medium
 
   * Raspberry Pi firmware at 12eeaa1, with the device tree sources of the

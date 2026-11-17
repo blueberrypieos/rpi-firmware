@@ -1,32 +1,38 @@
 #!/bin/sh
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright (c) 2026 The Blueberry Pie OS Authors
+#
+# usage: blueberry-pie-os-update-boot [--from DIR]
+#
+# Copies the boot files from DIR, /usr/lib/blueberry-pie-os/boot by
+# default, to the boot partition. Without a boot partition it does
+# nothing, and exits 0, unless --from is given.
 set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 SRC=/usr/lib/blueberry-pie-os/boot
 me=blueberry-pie-os-update-boot
 
-root=$(df / | awk 'NR == 2 { print $1 }')
-case "$root" in
-/dev/disk*s[0-9]*) boot="${root%s*}s1" ;;
-*)
-	echo "$me: the root ($root) is not on a disk slice; boot files not updated" >&2
+strict=
+skip() {
+	echo "$me: $*; boot files not updated" >&2
+	[ -z "$strict" ] || exit 1
 	exit 0
-	;;
+}
+case "${1:-}" in
+--from) SRC=${2:?"usage: $me [--from DIR]"}; strict=1 ;;
+"") ;;
+*) echo "usage: $me [--from DIR]" >&2; exit 2 ;;
 esac
+boot=$(/usr/libexec/pie-boot-partition) || skip "the root is not on a disk slice"
 if [ ! -b "$boot" ] && [ ! -c "$boot" ]; then
-	echo "$me: no boot partition $boot; boot files not updated" >&2
-	exit 0
+	skip "no boot partition $boot"
 fi
 case "$(fstyp "$boot" 2>/dev/null)" in
 msdos) ;;
-*)
-	echo "$me: $boot is not a FAT volume; boot files not updated" >&2
-	exit 0
-	;;
+*) skip "$boot is not a FAT volume" ;;
 esac
 
-mnt=$(mount | awk -v dev="$boot" '$1 == dev { print $3; exit }')
+mnt=$(mount | sed -n "s|^$boot on \(.*\) (.*)\$|\1|p" | head -n 1)
 if [ -z "$mnt" ]; then
 	mnt=$(mktemp -d /tmp/pie-boot.XXXXXX)
 	trap 'umount "$mnt" && rmdir "$mnt"' EXIT
@@ -35,15 +41,30 @@ if [ -z "$mnt" ]; then
 fi
 
 cd "$SRC"
-{ find . -type f ! -name config.txt | sed 's|^\./||'; [ -f config.txt ] && echo config.txt; } |
+changed=$({ find . -type f ! -name config.txt | sed 's|^\./||'; [ -f config.txt ] && echo config.txt; } |
 while read -r f; do
 	[ "$f" = cmdline.txt ] && continue
 	[ "$f" = usercfg.txt ] && [ -f "$mnt/$f" ] && continue
 	if [ -f "$mnt/$f" ] && cmp -s "$f" "$mnt/$f"; then
 		continue
 	fi
+	echo "$f"
+done)
+[ -n "$changed" ] || exit 0
+echo "$changed" | while read -r f; do
 	mkdir -p "$mnt/$(dirname "$f")"
-	cp "$f" "$mnt/$f.new"
+	if [ "$f" = xnu.bundle ]; then
+		rm -f "$mnt/$f.old"
+	fi
+	cp "$f" "$mnt/$f.new" || exit 1
+done || {
+	echo "$changed" | while read -r f; do
+		rm -f "$mnt/$f.new"
+	done
+	echo "$me: cannot copy the boot files to $boot; they are unchanged" >&2
+	exit 1
+}
+echo "$changed" | while read -r f; do
 	if [ "$f" = xnu.bundle ] && [ -f "$mnt/$f" ]; then
 		mv -f "$mnt/$f" "$mnt/$f.old"
 	fi
