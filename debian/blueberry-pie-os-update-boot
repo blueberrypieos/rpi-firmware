@@ -89,6 +89,10 @@ sum() {
 	echo "${s%% *}"
 }
 
+same() {
+	[ -f "$2" ] && a=$(sum "$1") && b=$(sum "$2") && [ -n "$a" ] && [ "$a" = "$b" ]
+}
+
 unlisted() {
 	case $(lower "$1") in
 	cmdline.txt|usercfg.txt|xnu.bundle.old|pie-installed.txt|pie-installed.new) return 0 ;;
@@ -188,9 +192,9 @@ removals() {
 			name_ok "$f" && ! unlisted "$f" || continue
 			l=$(lower "$f")
 			case $seen in *"$nl$l$nl"*) continue ;; esac
-			[ -f "$mnt/$f" ] && cmp -s "./$f" "$mnt/$f" || continue
-			seen="$seen$l$nl"
 			h=$(sum "./$f") || exit 1
+			[ -f "$mnt/$f" ] && g=$(sum "$mnt/$f") && [ "$g" = "$h" ] || continue
+			seen="$seen$l$nl"
 			printf '%s  %s\n' "$h" "$f"
 		done
 		printf '%s' "$keep"
@@ -226,7 +230,7 @@ while read -r f; do
 		continue
 		;;
 	esac
-	if [ -f "$mnt/$f" ] && cmp -s "./$f" "$mnt/$f"; then
+	if same "./$f" "$mnt/$f"; then
 		continue
 	fi
 	echo "$f"
@@ -240,7 +244,7 @@ echo "$changed" | while read -r f; do
 	if [ "$f" = xnu.bundle ]; then
 		rm -f "$mnt/$f.old"
 	fi
-	cp "./$f" "$mnt/$f.new" || exit 1
+	cp -S "./$f" "$mnt/$f.new" || exit 1
 done || {
 	echo "$changed" | while read -r f; do
 		rm -f "$mnt/$f.new"

@@ -7,6 +7,8 @@ rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-3) blueberry-pie-os; urgency=me
   * A symbolic link in the boot directory now fails
     blueberry-pie-os-update-boot's run, before anything is copied or
     removed. A failure to list the boot directory also fails the run.
+  * blueberry-pie-os-update-boot compares files by their sha256 and copies
+    them with cp -S. A kernel bundle on a ZFS root then copies in seconds.
   * A dpkg file trigger runs blueberry-pie-os-update-boot when a package
     installs, changes or removes a file in /usr/lib/blueberry-pie-os/boot.
   * Boot files that a removed package left behind before this version
