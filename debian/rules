@@ -21,5 +21,6 @@ install:
 	install -m 644 debian/config.txt debian/usercfg.txt $(ROOT)/$(BOOT)/
 	install -m 755 debian/blueberry-pie-os-update-boot $(ROOT)/usr/libexec/
 	install -m 755 debian/rpi-firmware.postinst $(ROOT)/DEBIAN/postinst
+	install -m 644 debian/rpi-firmware.triggers $(ROOT)/DEBIAN/triggers
 
 .PHONY: install

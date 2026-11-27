@@ -1,3 +1,21 @@
+rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-3) blueberry-pie-os; urgency=medium
+
+  * blueberry-pie-os-update-boot lists what it installed in the boot
+    partition's pie-installed.txt. A listed file that has left the boot
+    directory is removed, if the boot partition still holds it as listed.
+    The files the board boots from stay, with a message.
+  * A symbolic link in the boot directory now fails
+    blueberry-pie-os-update-boot's run, before anything is copied or
+    removed. A failure to list the boot directory also fails the run.
+  * A dpkg file trigger runs blueberry-pie-os-update-boot when a package
+    installs, changes or removes a file in /usr/lib/blueberry-pie-os/boot.
+  * Boot files that a removed package left behind before this version
+    stay. On a Raspberry Pi, boot.scr may be deleted by hand once
+    u-boot-rk3566 is removed, and the rockchip directory once
+    rk3566-firmware is removed.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Fri, 27 Nov 2026 04:02:24 +0000
+
 rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-2) blueberry-pie-os; urgency=medium
 
   * Build-Depend on pietoolchain-host and pietoolchain-sdk.
