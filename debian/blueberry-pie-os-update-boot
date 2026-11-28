@@ -52,7 +52,7 @@ case "${1:-}" in
 "") ;;
 *) echo "usage: $me [--from DIR]" >&2; exit 2 ;;
 esac
-boot=$(/usr/libexec/pie-boot-partition) || skip "the root is not on a disk slice"
+boot=$(/usr/libexec/pie-boot-partition) || skip "no boot partition found"
 if [ ! -b "$boot" ] && [ ! -c "$boot" ]; then
 	skip "no boot partition $boot"
 fi

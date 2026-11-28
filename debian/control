@@ -11,7 +11,7 @@ Rules-Requires-Root: no
 
 Package: rpi-firmware
 Architecture: darwin-arm64
-Depends: base-files (>= 4)
+Depends: base-files (>= 11)
 Description: Raspberry Pi firmware, device trees and config.txt for the boot partition
  The Raspberry Pi 4's firmware, the device trees and overlays of the Pi 4
  and Pi 5, config.txt and usercfg.txt, in /usr/lib/blueberry-pie-os/boot.

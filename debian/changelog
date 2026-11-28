@@ -1,3 +1,12 @@
+rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-4) blueberry-pie-os; urgency=medium
+
+  * Depends on base-files 11. Its pie-boot-partition finds the boot
+    partition when the root disk's first slice is not the FAT.
+  * blueberry-pie-os-update-boot says that no boot partition was found
+    when pie-boot-partition finds none.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Sat, 28 Nov 2026 02:40:29 +0000
+
 rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-3) blueberry-pie-os; urgency=medium
 
   * blueberry-pie-os-update-boot lists what it installed in the boot
