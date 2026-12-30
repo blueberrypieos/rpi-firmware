@@ -14,13 +14,12 @@ OVERLAYS := disable-bt vc4-kms-v3d-pi4 vc4-kms-v3d-pi5 gpio-fan pwm pwm-2chan \
 	uart2 uart3 uart4 uart5 uart1-pi5 uart2-pi5 uart3-pi5 uart4-pi5
 
 install:
-	install -d $(ROOT)/$(BOOT)/overlays $(ROOT)/usr/libexec $(ROOT)/DEBIAN
+	install -d $(ROOT)/$(BOOT)/overlays $(ROOT)/DEBIAN
 	set -e; for f in $(FIRMWARE); do install -m 644 $(SRCROOT)/$$f $(ROOT)/$(BOOT)/$$f; done
 	set -e; for o in $(OVERLAYS); do install -m 644 $(SRCROOT)/overlays/$$o.dtbo $(ROOT)/$(BOOT)/overlays/; done
 	install -m 644 $(SRCROOT)/overlays/overlay_map.dtb $(ROOT)/$(BOOT)/overlays/
+	dtc -@ -I dts -O dtb -o $(ROOT)/$(BOOT)/overlays/pi4-jack.dtbo debian/src/pi4-jack-overlay.dts
+	chmod 644 $(ROOT)/$(BOOT)/overlays/pi4-jack.dtbo
 	install -m 644 debian/config.txt debian/usercfg.txt $(ROOT)/$(BOOT)/
-	install -m 755 debian/blueberry-pie-os-update-boot $(ROOT)/usr/libexec/
-	install -m 755 debian/rpi-firmware.postinst $(ROOT)/DEBIAN/postinst
-	install -m 644 debian/rpi-firmware.triggers $(ROOT)/DEBIAN/triggers
 
 .PHONY: install

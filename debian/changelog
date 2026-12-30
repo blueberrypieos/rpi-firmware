@@ -1,3 +1,18 @@
+rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-6) blueberry-pie-os; urgency=medium
+
+  * blueberry-pie-os-update-boot is in pieboot now, and so is the trigger
+    that runs it.
+  * Pre-Depends on pieboot 0.1.7, so that a system always has it.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Fri, 25 Dec 2026 09:00:27 +0000
+
+rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-5) blueberry-pie-os; urgency=medium
+
+  * The new overlay pi4-jack switches the Pi 4 B's headphone jack on for
+    the sound driver. config.txt uses it on that board.
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Thu, 24 Dec 2026 19:27:29 +0000
+
 rpi-firmware (1.20260521+git20260601.12eeaa1+ds1-4) blueberry-pie-os; urgency=medium
 
   * Depends on base-files 11. Its pie-boot-partition finds the boot

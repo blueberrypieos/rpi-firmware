@@ -1,9 +1,0 @@
-#!/bin/sh
-set -e
-case $1 in
-configure|triggered)
-	if [ -z "${DPKG_ROOT:-}" ] && [ "$(uname -s)" = Darwin ]; then
-		/usr/libexec/blueberry-pie-os-update-boot
-	fi
-	;;
-esac

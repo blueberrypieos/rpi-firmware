@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+/* Copyright (c) 2026 The Blueberry Pie OS Authors */
+/*
+ * Usage: dtoverlay=pi4-jack   the Pi 4 B's headphone jack, for the sound driver.
+ * The jack is the second PWM block. Its own compatible keeps it from the
+ * driver of the header's PWM.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2711";
+};
+
+&pwm1 {
+	compatible = "pie,bcm2711-jack";
+	status = "okay";
+};
